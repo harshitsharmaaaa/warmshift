@@ -1,0 +1,190 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2018-10-31
+Description: >-
+  WarmShift backend — LOCAL development template.
+  Runs with `sam local start-api` against DynamoDB Local (see README).
+  Nothing in this template has been deployed to AWS.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    Timeout: 30
+    Environment:
+      Variables:
+        SHIFTS_TABLE: WarmShiftShifts
+        CHECKINS_TABLE: WarmShiftCheckins
+        NOTIFICATIONS_TABLE: WarmShiftNotifications
+        # Local DynamoDB Local endpoint, reached from Lambda containers via
+        # host.docker.internal. Set to "none" for a future cloud deployment
+        # (values below the functions would also need real table ARNs/permissions).
+        DYNAMODB_ENDPOINT: http://host.docker.internal:8000
+        CHECKIN_GRACE_MINUTES: "15"
+        DEMO_WORKER_ID: demo-worker
+  Api:
+    Cors:
+      AllowOrigin: "'*'"
+      AllowHeaders: "'Content-Type,X-Worker-Id'"
+      AllowMethods: "'GET,POST,OPTIONS'"
+
+Resources:
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/health.handler
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: /health, Method: get }
+
+  WeatherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/weather.getWeather
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/weather", Method: get }
+
+  GeocodeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/weather.searchLocations
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/geocode", Method: get }
+
+  CreateShiftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/shifts.createShift
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts", Method: post }
+
+  ListShiftsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/shifts.listShifts
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts", Method: get }
+
+  GetShiftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/shifts.getShift
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts/{shiftId}", Method: get }
+
+  GetShiftPlanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/shifts.getShiftPlan
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts/{shiftId}/plan", Method: get }
+
+  StartShiftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/shifts.startShift
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts/{shiftId}/start", Method: post }
+
+  ListCheckinsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/checkins.listCheckins
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts/{shiftId}/checkins", Method: get }
+
+  CreateCheckinFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/checkins.createCheckin
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/shifts/{shiftId}/checkins", Method: post }
+
+  CompleteCheckinFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/checkins.completeCheckin
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/checkins/{checkInId}/complete", Method: post }
+
+  ProcessDueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/checkins.processDue
+      Events:
+        ManualApi:
+          Type: Api
+          Properties: { Path: "/api/checkins/process-due", Method: post }
+        # FUTURE (NOT active): an EventBridge hourly schedule would invoke
+        # this handler in a real cloud deployment. It is disabled here and
+        # has never been deployed or activated. Locally, the manual
+        # /api/checkins/process-due endpoint (called by the dashboard)
+        # performs the same processing.
+        HourlySchedule:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 hour)
+            Enabled: false
+
+  NotificationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/notifications.listNotifications
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/notifications", Method: get }
+
+  DemoResetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/demo.resetDemo
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/demo/reset", Method: post }
+
+  DemoOverdueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/src
+      Handler: handlers/demo.createDemoOverdue
+      Events:
+        Root:
+          Type: Api
+          Properties: { Path: "/api/demo/overdue", Method: post }

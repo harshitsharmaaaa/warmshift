@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), var(--font-noto-sans-devanagari), ui-sans-system,
+    system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-paper: #f7f3ec;
+  --color-cream: #fffdf8;
+  --color-ink: #22332b;
+  --color-forest: #173f31;
+  --color-forest-soft: #1f5c46;
+  --color-muted: #63756b;
+  --color-line: #e7ddcb;
+  --color-amber-warm: #b45309;
+  --color-alert: #b42318;
+  --color-weather: #1d6fa5;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Subtle winter texture: fine dotted grid on the paper background */
+.paper-bg {
+  background-image: radial-gradient(#d9cdb2 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: #f5c66b;
+  color: #22332b;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+}

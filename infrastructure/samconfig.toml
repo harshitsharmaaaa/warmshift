@@ -1,0 +1,8 @@
+# SAM CLI configuration for LOCAL development.
+# `sam deploy` is intentionally not configured: WarmShift is developed and
+# run locally with `sam local start-api` (see README). No AWS account/credentials.
+version = 0.1
+
+[default.local.parameters]
+# placeholder values so some SAM tooling works without a stack; never deployed
+stack_name = "warmshift-local"
