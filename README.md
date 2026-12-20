@@ -7,8 +7,10 @@ security guards, street vendors and other outdoor workers start their shifts.
 WarmShift turns a live weather forecast into an actionable, hour-by-hour shift
 plan: when will it be coldest, how risky is each hour, what should I prepare,
 and who is looking out for me? A built-in buddy check-in system lets a worker
-confirm they're OK through the shift — and automatically alerts their trusted
-buddy (in-app) if a check-in is missed.
+confirm they're OK through the shift — and a missed check-in automatically
+posts an in-app buddy-escalation notification (in this single-worker demo it
+appears in the app's notification inbox; no external message reaches the
+buddy's phone).
 
 ![Dashboard](docs/screenshots/01-dashboard-desktop.png)
 
@@ -74,9 +76,10 @@ a safety check-in loop with someone the worker trusts.
 4. During the shift, tap **"I'm OK — confirm check-in"** at each due time.
    The dashboard processes due check-ins on load and every 30 seconds.
 5. Miss a check-in beyond the grace period and the checking-in Lambda marks
-   it **Overdue** and posts an alert to the in-app notification inbox for your
-   buddy. (In this version escalation is deliberately **in-app only** — no
-   SMS/WhatsApp/email is claimed or sent.)
+   it **Overdue** and posts an in-app buddy-escalation notification to the
+   app's notification inbox. (In this single-worker demo escalation is
+   deliberately **in-app only** — no SMS/WhatsApp/email or separate-device
+   message reaches the buddy, and none is claimed.)
 
 ![Check-ins](docs/screenshots/03-checkins-desktop.png)
 ![Alerts](docs/screenshots/04-alerts-desktop.png)
@@ -118,8 +121,10 @@ including band boundary conditions.
 
 See `docs/screenshots/` (dashboard, timeline, check-ins and alerts on desktop
 and mobile — captured from the running app with Playwright,
-`e2e/screenshots.spec.ts`). A 79-second captioned demo video with voiceover is
-at `artifacts/demo-warmshift.mp4` (storyboard: `docs/demo-script.md`).
+`e2e/screenshots.spec.ts`). A 90-second captioned demo video with voiceover is
+at `artifacts/demo-warmshift.mp4` (storyboard: `docs/demo-script.md`) — it ends
+with a live-terminal segment showing the SAM local API, a real
+`sam local invoke`, and DynamoDB Local storing the demo's data.
 
 ## 7. Architecture
 
@@ -291,3 +296,6 @@ build.
 **Attribution:** Weather data by [Open-Meteo.com](https://open-meteo.com)
 (CC BY 4.0). Built for Winter Hacks 2026 with AWS SAM, DynamoDB Local and the
 AWS SDK for JavaScript v3 — running locally, deployed nowhere.
+
+**AI coding tools used** (disclosed per the hackathon brief): OpenCode 2.5.1
+with Muse Ember 1.1 Free. No other AI coding tools were used.

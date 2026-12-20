@@ -33,5 +33,10 @@ export default defineConfig({
       testMatch: /demo-video\.spec\.ts$/,
       use: { browserName: "chromium", video: "on" },
     },
+    {
+      name: "aws-segment",
+      testMatch: /aws-segment\.spec\.ts$/,
+      use: { browserName: "chromium", video: "on" },
+    },
   ],
 });
